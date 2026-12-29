@@ -92,6 +92,14 @@ public class CachedAppAssetLoader {
         memoryLoader.clearCache();
     }
 
+    public Bitmap getCachedBitmap(NvApp app) {
+        if (app == null) {
+            return null;
+        }
+        ScaledBitmap bmp = memoryLoader.loadBitmapFromCache(new LoaderTuple(computer, app));
+        return bmp != null ? bmp.bitmap : null;
+    }
+
     private ScaledBitmap doNetworkAssetLoad(LoaderTuple tuple, LoaderTask task) {
         // Try 3 times
         for (int i = 0; i < 3; i++) {

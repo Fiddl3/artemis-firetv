@@ -24,6 +24,8 @@ import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.ui.AmbientAuroraView;
+import com.limelight.utils.AppUpdater;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
@@ -46,6 +48,9 @@ import android.os.IBinder;
 import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.ContextMenu;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -59,6 +64,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.AdapterView.AdapterContextMenuInfo;
 
@@ -78,6 +84,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private boolean freezeUpdates, runningPolling, inForeground, completeOnCreateCalled;
     private ComputerDetails.AddressTuple pendingPairingAddress;
     private String pendingPairingPin, pendingPairingPassphrase;
+    private AmbientAuroraView ambientAurora;
+    private TextView updateButton;
+    private AppUpdater.ReleaseInfo availableUpdate;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
             final ComputerManagerService.ComputerManagerBinder localBinder =
@@ -141,6 +150,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         setContentView(R.layout.activity_pc_view);
 
         UiHelper.notifyNewRootView(this);
+        View contentRoot = findViewById(android.R.id.content);
+        if (contentRoot != null) {
+            contentRoot.setPadding(0, 0, 0, 0);
+        }
 
         // Allow floating expanded PiP overlays while browsing PCs
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -153,11 +166,34 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Set the correct layout for the PC grid
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
+        ambientAurora = findViewById(R.id.ambientAurora);
+        updateButton = findViewById(R.id.updateButton);
+        TextView appTitle = findViewById(R.id.appTitle);
+        if (appTitle != null) {
+            SpannableString brand = new SpannableString("ARTEMIS");
+            brand.setSpan(new ForegroundColorSpan(0xFFE2E8F0), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            brand.setSpan(new ForegroundColorSpan(0xFF38BDF8), 4, 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            appTitle.setText(brand);
+        }
+
         // Setup the list view
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
         ImageButton helpButton = findViewById(R.id.helpButton);
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
+        TextView profilesButton = findViewById(R.id.profilesButton);
+
+        if (updateButton != null) {
+            updateButton.setOnClickListener(v -> AppUpdater.showUpdateDialog(PcView.this, availableUpdate));
+            if (availableUpdate != null) {
+                updateButton.setVisibility(View.VISIBLE);
+            }
+            AppUpdater.checkSilently(this, info -> {
+                availableUpdate = info;
+                if (updateButton != null) {
+                    updateButton.setVisibility(View.VISIBLE);
+                }
+            });
+        }
 
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -343,25 +379,21 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     private void refreshProfileButton() {
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
+        TextView profilesButton = findViewById(R.id.profilesButton);
         if (profilesButton == null) {
             return;
         }
         String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        profilesButton.setText(activeProfileName == null || activeProfileName.isEmpty()
+                ? getString(R.string.main_profile) : activeProfileName);
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-
+        if (ambientAurora != null) {
+            ambientAurora.stopAmbient();
+        }
         if (managerBinder != null) {
             unbindService(serviceConnection);
         }
@@ -375,6 +407,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         UiHelper.showDecoderCrashDialog(this);
 
         refreshProfileButton();
+        if (ambientAurora != null) {
+            ambientAurora.startAmbient();
+        }
 
         inForeground = true;
         startComputerUpdates();
@@ -386,12 +421,17 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         inForeground = false;
         stopComputerUpdates(false);
+        if (ambientAurora != null) {
+            ambientAurora.stopAmbient();
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-
+        if (ambientAurora != null) {
+            ambientAurora.stopAmbient();
+        }
         Dialog.closeDialogs();
     }
 

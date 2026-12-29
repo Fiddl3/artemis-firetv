@@ -1,0 +1,152 @@
+name: Sync Upstream (Auto-Merge)
+
+on:
+  schedule:
+    - cron: "45 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+      conflict: ${{ steps.merge.outputs.conflict }}
+      upstream_sha: ${{ steps.merge.outputs.upstream_sha }}
+      commits_summary: ${{ steps.merge.outputs.commits_summary }}
+      conflict_files: ${{ steps.merge.outputs.conflict_files }}
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          ref: moonlight-noir
+          fetch-depth: 0
+          submodules: recursive
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch and auto-merge upstream (ClassicOldSong/moonlight-android moonlight-noir)
+        id: merge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/ClassicOldSong/moonlight-android.git
+          git fetch upstream moonlight-noir --tags
+
+          COUNT=$(git rev-list --count HEAD..upstream/moonlight-noir)
+          UPSTREAM_SHA=$(git rev-parse --short upstream/moonlight-noir)
+          echo "upstream_sha=${UPSTREAM_SHA}" >> "$GITHUB_OUTPUT"
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+            echo "### Already up to date with \`ClassicOldSong/moonlight-android\` (\`${UPSTREAM_SHA}\`)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          COMMITS=$(git log --oneline -n 20 HEAD..upstream/moonlight-noir)
+          {
+            echo "commits_summary<<EOF_COMMITS"
+            echo "$COMMITS"
+            echo "EOF_COMMITS"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Attempting to merge ${COUNT} new commit(s) from upstream/moonlight-noir (${UPSTREAM_SHA})..."
+          if git merge --no-edit --no-ff upstream/moonlight-noir; then
+            git push origin moonlight-noir
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Auto-merge succeeded (${COUNT} commit(s) from \`${UPSTREAM_SHA}\`)"
+              echo '```'
+              echo "$COMMITS"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+            git merge --abort || true
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "conflict_files<<EOF_CONFLICTS"
+              echo "$CONFLICTS"
+              echo "EOF_CONFLICTS"
+            } >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+  verify-build:
+    needs: sync
+    if: needs.sync.outputs.merged == 'true'
+    uses: ./.github/workflows/build-release.yml
+    secrets: inherit
+
+  notify-failure:
+    needs: [sync, verify-build]
+    if: always() && (needs.sync.result == 'failure' || needs.verify-build.result == 'failure')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      UPSTREAM_SHA: ${{ needs.sync.outputs.upstream_sha }}
+      CONFLICT: ${{ needs.sync.outputs.conflict }}
+      CONFLICT_FILES: ${{ needs.sync.outputs.conflict_files }}
+      COMMITS_SUMMARY: ${{ needs.sync.outputs.commits_summary }}
+      SYNC_RESULT: ${{ needs.sync.result }}
+      BUILD_RESULT: ${{ needs.verify-build.result }}
+    steps:
+      - name: Create or update upstream-sync failure issue
+        run: |
+          set -euo pipefail
+          gh label create upstream-sync --color D93F0B --description "Upstream auto-merge alerts" 2>/dev/null || true
+
+          if [ "$CONFLICT" = "true" ]; then
+            REASON="Konflikt podczas auto-merge z \`ClassicOldSong/moonlight-android\` (\`${UPSTREAM_SHA}\`) — merge został wycofany (\`git merge --abort\`)."
+          elif [ "$BUILD_RESULT" = "failure" ]; then
+            REASON="Auto-merge przeszedł, ale **kompilacja APK po merge'u nie powiodła się** (upstream \`${UPSTREAM_SHA}\`)."
+          else
+            REASON="Synchronizacja z upstream nie powiodła się (sync=\`${SYNC_RESULT}\`, build=\`${BUILD_RESULT}\`)."
+          fi
+
+          BODY=$(cat <<EOF_BODY
+          @Fiddl3
+
+          ${REASON}
+
+          - **Logi GitHub Actions:** ${RUN_URL}
+          - **Pliki w konflikcie:**
+          \`\`\`
+          ${CONFLICT_FILES:-brak / błąd w innym kroku}
+          \`\`\`
+          - **Nowe commity w upstream:**
+          \`\`\`
+          ${COMMITS_SUMMARY:-brak danych}
+          \`\`\`
+          EOF_BODY
+          )
+
+          OPEN_ISSUE=$(gh issue list --state open --label upstream-sync --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN_ISSUE" ]; then
+            gh issue comment "$OPEN_ISSUE" --body "$BODY"
+          else
+            gh issue create \
+              --title "[upstream-sync] Błąd auto-merge z ClassicOldSong/moonlight-android (${UPSTREAM_SHA:-unknown})" \
+              --label upstream-sync \
+              --body "$BODY"
+          fi
+
+      - name: Send optional webhook notification
+        if: env.WEBHOOK_URL != ''
+        run: |
+          set -euo pipefail
+          MSG="⚠️ [Fiddl3/artemis-firetv] Błąd auto-merge z upstream (${UPSTREAM_SHA:-unknown}). Logi: ${RUN_URL}"
+          if [[ "$WEBHOOK_URL" == *"discord.com"* ]]; then
+            curl -fsS -H "Content-Type: application/json" -d "$(MSG="$MSG" python3 -c 'import json,os; print(json.dumps({"content": os.environ["MSG"]}))')" "$WEBHOOK_URL"
+          else
+            curl -fsS -H "Title: Artemis FireTV upstream sync failed" -d "$MSG" "$WEBHOOK_URL"
+          fi

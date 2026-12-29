@@ -273,4 +273,37 @@
     <string name="summary_setup_guide">Wyświetl instrukcje, jak skonfigurować komputer do gier do streamowania</string>
     <string name="title_enable_commit_text">Włącz przekazywanie tekstu (pisanie gestem/głos)</string>
     <string name="summary_enable_commit_text">Przekazuje wieloznakowy tekst z klawiatur ekranowych (pisanie gestem, podpowiedzi, dyktowanie głosowe) do hosta. Może powodować problemy w grach wymagających wprowadzania znak po znaku.</string>
+
+    <string name="update_button_label">Aktualizuj</string>
+    <string name="title_check_update">Aktualizacje</string>
+    <string name="update_checking">Sprawdzanie GitHub Releases…</string>
+    <string name="update_up_to_date">Masz najnowszą wersję (v%1$s).</string>
+    <string name="update_check_failed">Nie udało się sprawdzić aktualizacji: %1$s</string>
+    <string name="update_available_title">Dostępna aktualizacja: %1$s</string>
+    <string name="update_available_body">Zainstalowano: v%1$s\nNajnowsza: %2$s\n\n%3$s</string>
+    <string name="update_download_install">Pobierz i zainstaluj</string>
+    <string name="update_later">Później</string>
+    <string name="update_downloading_title">Pobieranie %1$s…</string>
+    <string name="update_downloading_progress">%1$d%%  (%2$.1f / %3$.1f MB)</string>
+    <string name="update_verifying">Weryfikacja sumy SHA-256…</string>
+    <string name="update_verify_failed">Niezgodna suma kontrolna — plik aktualizacji usunięty.</string>
+    <string name="update_download_failed">Błąd pobierania: %1$s</string>
+    <string name="update_permission_title">Wymagane uprawnienie instalacji</string>
+    <string name="update_permission_message">Zezwól aplikacji Artemis FireTV na instalowanie nieznanych aplikacji, aby aktualizować się bezpośrednio na Fire Sticku.</string>
+    <string name="update_open_settings">Otwórz ustawienia</string>
+
+    <string name="hero_status_running">Uruchomiona</string>
+    <string name="main_switch_to_grid">Widok siatki</string>
+    <string name="main_switch_to_carousel">Widok karuzeli</string>
+    <string name="main_library_count">%1$d gier</string>
+    <string name="main_profile">Profil</string>
+    <string name="main_running">Działa</string>
+    <string name="keycap_ok">OK</string>
+    <string name="keycap_menu">MENU</string>
+    <string name="keycap_back">WSTECZ</string>
+    <string name="action_launch">Uruchom</string>
+    <string name="action_resume">Wznów</string>
+    <string name="action_quit_launch">Zamknij i uruchom</string>
+    <string name="action_options">Opcje</string>
+    <string name="action_servers">Serwery</string>
 </resources>

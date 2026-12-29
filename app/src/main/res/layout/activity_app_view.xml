@@ -1,47 +1,578 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".AppView">
+    android:background="#0B0C10"
+    android:clipChildren="true"
+    android:clipToPadding="true">
 
-    <FrameLayout
-        android:id="@+id/appFragmentContainer"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/appListText"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_alignParentBottom="true"
-        android:gravity="center" >
-    </FrameLayout>
+    <!-- Layer 1: Velvety Nightjar 48x64 color-bleed backdrop -->
+    <ImageView
+        android:id="@+id/ambientBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.72"
+        android:contentDescription="@null"
+        android:focusable="false"
+        android:scaleType="centerCrop"
+        android:scaleX="1.12"
+        android:scaleY="1.12" />
 
-    <TextView
-        android:id="@+id/appListText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_centerHorizontal="true"
-        android:gravity="center"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
-        android:preferKeepClear="true"
-        android:textSize="28sp" />
+    <!-- Layer 2: Soft animated aurora glow tinted by active cover -->
+    <com.limelight.ui.AmbientAuroraView
+        android:id="@+id/ambientAurora"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="false" />
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/profilesButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_marginBottom="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginRight="24dp"
-        android:contentDescription="@string/profile_manager_choose_profile"
-        android:layout_margin="16dp"
-        app:icon="@drawable/ic_profiles" />
+    <!-- Layer 3: Nightjar obsidian vertical scrim -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/backdrop_scrim"
+        android:focusable="false" />
 
-</RelativeLayout>
+    <!-- Layer 4: Foreground UI -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="true"
+        android:clipToPadding="true"
+        android:orientation="vertical">
+
+        <!-- Seamless Top Console Header -->
+        <LinearLayout
+            android:id="@+id/header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/header_bar_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="36dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="36dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:id="@+id/appMark"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/main_dot"
+                android:contentDescription="@null"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:id="@+id/appTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:letterSpacing="0.06"
+                android:singleLine="true"
+                android:text="ARTEMIS"
+                android:textColor="#FFF1F5F9"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="14dp"
+                android:background="#26FFFFFF" />
+
+            <TextView
+                android:id="@+id/appListText"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/main_pill_bg"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:textColor="#FFF1F5F9"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/updateButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/update_pill_bg"
+                android:contentDescription="@string/update_button_label"
+                android:drawableStart="@drawable/ic_update"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/main_chip_text"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:text="@string/update_button_label"
+                android:textColor="@color/main_chip_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/profilesButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/main_pill_bg"
+                android:contentDescription="@string/profile_manager_choose_profile"
+                android:drawableStart="@drawable/ic_profiles_24"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/main_chip_text"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:text="@string/main_profile"
+                android:textColor="@color/main_chip_text"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/viewModeButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/main_icon_button_bg"
+                android:contentDescription="@string/main_switch_to_grid"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_view_grid"
+                android:tint="@color/main_icon_tint" />
+
+            <ImageButton
+                android:id="@+id/settingsButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/main_icon_button_bg"
+                android:contentDescription="@string/title_stream_settings"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/main_icon_tint" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="#26FFFFFF" />
+
+            <TextClock
+                android:id="@+id/headerClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:fontFamily="sans-serif-medium"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:letterSpacing="0.03"
+                android:singleLine="true"
+                android:textColor="#FFE2E8F0"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Conditional Active Game Hero (ONLY shown when a game is running) -->
+        <LinearLayout
+            android:id="@+id/runningHeroPanel"
+            android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:layout_marginStart="36dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="36dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/running_hero_bg"
+            android:focusable="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="18dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="46dp"
+                android:layout_height="64dp"
+                android:background="@drawable/hero_poster_bg">
+
+                <ImageView
+                    android:id="@+id/runningHeroPoster"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/runningHeroPosterFallback"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:padding="4dp"
+                    android:textColor="#FF94A3B8"
+                    android:textSize="9sp" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/hero_status_running_bg"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="9dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="2dp"
+                        android:singleLine="true"
+                        android:text="@string/hero_status_running"
+                        android:textAllCaps="true"
+                        android:textColor="#FF4ADE80"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/runningHeroSpec"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/hero_spec_pill_bg"
+                        android:paddingStart="9dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="2dp"
+                        android:singleLine="true"
+                        android:textColor="#FFCBD5E1"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/runningHeroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#FFF8FAFC"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/keycap_bg"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:singleLine="true"
+                android:text="@string/keycap_ok"
+                android:textColor="#FFF8FAFC"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:singleLine="true"
+                android:text="@string/action_resume"
+                android:textColor="#FFE2E8F0"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Main Stage: Cinema Shelf Carousel | Grid -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="true"
+            android:clipToPadding="true">
+
+            <!-- Mode 1: PS5 Cinema Shelf Carousel -->
+            <LinearLayout
+                android:id="@+id/carouselContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:focusable="false" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="40dp"
+                    android:paddingEnd="40dp"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/carouselAccentBar"
+                            android:layout_width="4dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="14dp"
+                            android:background="@drawable/title_accent_bar" />
+
+                        <TextView
+                            android:id="@+id/carouselGameTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:shadowColor="#B3000000"
+                            android:shadowDx="0"
+                            android:shadowDy="3"
+                            android:shadowRadius="10"
+                            android:textColor="#FFF8FAFC"
+                            android:textSize="34sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/carouselSpecBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:background="@drawable/hero_spec_pill_bg"
+                            android:paddingStart="11dp"
+                            android:paddingTop="4dp"
+                            android:paddingEnd="11dp"
+                            android:paddingBottom="4dp"
+                            android:singleLine="true"
+                            android:textColor="#FFE2E8F0"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/carouselIndexBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/hero_spec_pill_bg"
+                            android:paddingStart="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="4dp"
+                            android:singleLine="true"
+                            android:textColor="#FFCBD5E1"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/keycap_bg"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:singleLine="true"
+                            android:text="@string/keycap_ok"
+                            android:textColor="#FFF8FAFC"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/carouselActionPrimary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:layout_marginEnd="18dp"
+                            android:singleLine="true"
+                            android:text="@string/action_launch"
+                            android:textColor="#FFE2E8F0"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/keycap_bg"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:singleLine="true"
+                            android:text="@string/keycap_menu"
+                            android:textColor="#FFF8FAFC"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:layout_marginEnd="18dp"
+                            android:singleLine="true"
+                            android:text="@string/action_options"
+                            android:textColor="#FFE2E8F0"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/keycap_bg"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:singleLine="true"
+                            android:text="@string/keycap_back"
+                            android:textColor="#FFF8FAFC"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:singleLine="true"
+                            android:text="@string/action_servers"
+                            android:textColor="#FFE2E8F0"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Horizontal Cinema Shelf: padding on carouselRow so fading edge sits flush at screen edges -->
+                <HorizontalScrollView
+                    android:id="@+id/carouselScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="248dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:fadingEdgeLength="36dp"
+                    android:focusable="false"
+                    android:requiresFadingEdge="horizontal"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/carouselRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="34dp"
+                        android:paddingTop="16dp"
+                        android:paddingEnd="34dp"
+                        android:paddingBottom="14dp" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <!-- Mode 2: Classic Grid hosted in AdapterFragment -->
+            <LinearLayout
+                android:id="@+id/gridContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="true"
+                android:clipToPadding="true"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/focusedBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="36dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="36dp"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/gridAccentBar"
+                        android:layout_width="3dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/title_accent_bar" />
+
+                    <TextView
+                        android:id="@+id/focusedGameTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#FFF8FAFC"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/focusedSpecBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/hero_spec_pill_bg"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:singleLine="true"
+                        android:textColor="#FFE2E8F0"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/libraryCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:singleLine="true"
+                        android:textColor="#FF94A3B8"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/appFragmentContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipChildren="true"
+                    android:clipToPadding="true"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

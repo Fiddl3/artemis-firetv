@@ -1,8 +1,11 @@
 package com.limelight.grid;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Build;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -16,7 +19,10 @@ import com.limelight.grid.assets.DiskAssetLoader;
 import com.limelight.grid.assets.MemoryAssetLoader;
 import com.limelight.grid.assets.NetworkAssetLoader;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.NvApp;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.ui.FocusBorderView;
+import com.limelight.utils.CoverColorExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -120,6 +126,74 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         loader.cancelForegroundLoads();
         loader.cancelBackgroundLoads();
         loader.freeCacheMemory();
+    }
+
+    public Bitmap getCachedPosterBitmap(NvApp app) {
+        return loader != null ? loader.getCachedBitmap(app) : null;
+    }
+
+    public void loadPosterInto(NvApp app, ImageView imgView, TextView fallbackText) {
+        if (loader != null && app != null && imgView != null && fallbackText != null) {
+            loader.populateImageView(app, imgView, fallbackText);
+        }
+    }
+
+    public void bindConsoleTile(View tile, AppView.AppObject entry, boolean selected, int accentColor, boolean carouselMode) {
+        ImageView image = tile.findViewById(R.id.grid_image);
+        TextView name = tile.findViewById(R.id.grid_text);
+        if (loader != null) {
+            loader.populateImageView(entry.app, image, name);
+        }
+        View badge = tile.findViewById(R.id.runningBadge);
+        if (badge != null) {
+            badge.setVisibility(entry.isRunning ? View.VISIBLE : View.GONE);
+        }
+        tile.setTag(R.id.tileCard, entry.isHidden);
+        setTileSelected(tile, selected, false, accentColor, carouselMode);
+    }
+
+    private static final DecelerateInterpolator FOCUS_INTERPOLATOR = new DecelerateInterpolator(2f);
+
+    public static void setTileSelected(View tile, boolean selected, boolean animate, int accentColor, boolean carouselMode) {
+        View card = tile.findViewById(R.id.tileCard);
+        FocusBorderView border = tile.findViewById(R.id.focusBorder);
+        boolean hidden = Boolean.TRUE.equals(tile.getTag(R.id.tileCard));
+        float unfocusedAlpha = carouselMode ? 0.72f : 0.78f;
+        float targetAlpha = hidden ? 0.40f : (selected ? 1f : unfocusedAlpha);
+        float scale = selected ? (carouselMode ? 1.075f : 1.06f) : (carouselMode ? 0.95f : 1f);
+        float density = tile.getResources().getDisplayMetrics().density;
+        float liftPx = (selected ? (carouselMode ? -8f : -4f) : 0f) * density;
+
+        if (card != null) {
+            card.setActivated(selected);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                int rgb = accentColor & 0x00FFFFFF;
+                card.setOutlineSpotShadowColor(selected ? (0xD9000000 | rgb) : 0xFF000000);
+                card.setOutlineAmbientShadowColor(0x66000000);
+            }
+            card.setElevation((selected ? 14f : 2f) * density);
+        }
+        if (border != null) {
+            border.setAccentColor(accentColor);
+            border.setActive(selected, animate);
+        }
+        if (animate) {
+            tile.animate()
+                    .scaleX(scale)
+                    .scaleY(scale)
+                    .translationY(liftPx)
+                    .alpha(targetAlpha)
+                    .setDuration(150)
+                    .setInterpolator(FOCUS_INTERPOLATOR)
+                    .start();
+        }
+        else {
+            tile.animate().cancel();
+            tile.setScaleX(scale);
+            tile.setScaleY(scale);
+            tile.setTranslationY(liftPx);
+            tile.setAlpha(targetAlpha);
+        }
     }
 
     private static void sortList(List<AppView.AppObject> list) {
