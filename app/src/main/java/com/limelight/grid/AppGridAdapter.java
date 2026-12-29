@@ -3,8 +3,10 @@ package com.limelight.grid;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Outline;
 import android.os.Build;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -139,6 +141,17 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     }
 
     public void bindConsoleTile(View tile, AppView.AppObject entry, boolean selected, int accentColor, boolean carouselMode) {
+        View card = tile.findViewById(R.id.tileCard);
+        if (card != null && !card.getClipToOutline()) {
+            final float radiusPx = 14f * tile.getResources().getDisplayMetrics().density;
+            card.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
+                }
+            });
+            card.setClipToOutline(true);
+        }
         ImageView image = tile.findViewById(R.id.grid_image);
         TextView name = tile.findViewById(R.id.grid_text);
         if (loader != null) {

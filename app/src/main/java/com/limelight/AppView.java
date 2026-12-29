@@ -40,6 +40,7 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Outline;
 import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -58,6 +59,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
@@ -384,6 +386,40 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         runningHeroPosterFallback = findViewById(R.id.runningHeroPosterFallback);
         runningHeroTitle = findViewById(R.id.runningHeroTitle);
         runningHeroSpec = findViewById(R.id.runningHeroSpec);
+
+        // API 21-30 ignores XML android:clipToOutline; apply ViewOutlineProvider programmatically
+        float density = getResources().getDisplayMetrics().density;
+        View appMark = findViewById(R.id.appMark);
+        if (appMark != null) {
+            appMark.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                }
+            });
+            appMark.setClipToOutline(true);
+        }
+        if (runningHeroPanel != null) {
+            final float heroRadius = 14f * density;
+            runningHeroPanel.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), heroRadius);
+                }
+            });
+            runningHeroPanel.setClipToOutline(true);
+        }
+        if (runningHeroPoster != null && runningHeroPoster.getParent() instanceof View) {
+            View posterFrame = (View) runningHeroPoster.getParent();
+            final float posterRadius = 8f * density;
+            posterFrame.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), posterRadius);
+                }
+            });
+            posterFrame.setClipToOutline(true);
+        }
         carouselContainer = findViewById(R.id.carouselContainer);
         carouselScroll = findViewById(R.id.carouselScroll);
         carouselRow = findViewById(R.id.carouselRow);
