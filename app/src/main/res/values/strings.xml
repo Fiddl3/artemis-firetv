@@ -776,4 +776,5 @@
     <string name="action_quit_launch">Quit &amp; launch</string>
     <string name="action_options">Options</string>
     <string name="action_servers">Servers</string>
+    <string name="title_stream_settings">Settings</string>
 </resources>
